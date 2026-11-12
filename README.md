@@ -38,7 +38,9 @@ npm.cmd run dev
 
 ## Hosting demo gratis di Render
 
-Proyek ini menyertakan `Dockerfile` untuk deploy Laravel ke Render. Buat **Web Service** dari repo GitHub ini, pilih runtime **Docker**, lalu pilih paket **Free**.
+Proyek ini menyertakan `Dockerfile` untuk deploy Laravel ke Render. Karena aplikasi lokal menggunakan MySQL dan Render tidak menyediakan MySQL gratis terkelola, demo ini memakai PostgreSQL Render. Buat database **Postgres** dengan paket **Free** terlebih dahulu, lalu buat **Web Service** dari repo GitHub ini di region yang sama, pilih runtime **Docker**, dan paket **Free**.
+
+Saat database berstatus **Available**, salin **Internal Database URL** dari menu Connect database dan simpan sebagai variabel rahasia `DB_URL` pada Web Service. Jangan gunakan External Database URL dan jangan bagikan URL tersebut. Paket Render Free Postgres akan kedaluwarsa 30 hari setelah dibuat.
 
 Tambahkan variabel lingkungan berikut di pengaturan service Render:
 
@@ -48,8 +50,8 @@ APP_ENV=production
 APP_DEBUG=false
 APP_KEY=<hasil php artisan key:generate --show>
 APP_URL=https://<nama-service>.onrender.com
-DB_CONNECTION=sqlite
-DB_DATABASE=/var/www/html/database/database.sqlite
+DB_CONNECTION=pgsql
+DB_URL=<Internal Database URL dari Render Postgres>
 SESSION_DRIVER=file
 CACHE_STORE=file
 QUEUE_CONNECTION=sync
@@ -61,7 +63,7 @@ LOG_LEVEL=info
 
 Jalankan `php artisan key:generate --show` secara lokal dan masukkan hasilnya hanya ke pengaturan Environment Render; jangan commit nilainya ke GitHub. Setelah Render memberikan alamat service, isi `APP_URL` dengan alamat tersebut dan deploy ulang.
 
-Entrypoint Docker menjalankan migrasi dan seeder kategori saat service mulai. Karena paket gratis Render menidurkan service setelah tidak aktif dan menghapus filesystem lokal saat service tidur, restart, atau deploy ulang, akun, laporan, dan foto yang diunggah dapat hilang. Paket gratis juga dibatasi dan tidak ditujukan untuk produksi. Gunakan hanya data contoh, bukan data siswa sungguhan. Email verifikasi dicatat di log Render karena `MAIL_MAILER=log`; buka log service untuk mengambil tautan verifikasi saat mencoba pendaftaran.
+Entrypoint Docker menjalankan migrasi dan seeder kategori saat service mulai. Render menghapus file lokal saat service tidur, restart, atau deploy ulang, sehingga foto yang diunggah dapat hilang; database Postgres terpisah dari filesystem web, tetapi paket Free Postgres kedaluwarsa setelah 30 hari. Paket gratis dibatasi dan tidak ditujukan untuk produksi. Gunakan hanya data contoh, bukan data siswa sungguhan. Email verifikasi dicatat di log Render karena `MAIL_MAILER=log`; buka log service untuk mengambil tautan verifikasi saat mencoba pendaftaran.
 
 ## Fitur yang tersedia
 

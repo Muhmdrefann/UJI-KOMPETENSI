@@ -16,10 +16,11 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         libfreetype6-dev \
         libjpeg62-turbo-dev \
+        libpq-dev \
         libpng-dev \
         libwebp-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j"$(nproc)" gd pdo_sqlite \
+    && docker-php-ext-install -j"$(nproc)" gd pdo_pgsql pdo_sqlite \
     && a2enmod rewrite headers \
     && sed -i 's/^Listen 80$/Listen 10000/' /etc/apache2/ports.conf \
     && rm -rf /var/lib/apt/lists/*
