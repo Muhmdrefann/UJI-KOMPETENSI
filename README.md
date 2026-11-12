@@ -36,6 +36,33 @@ Untuk perubahan frontend, jalankan Vite dalam terminal terpisah:
 npm.cmd run dev
 ```
 
+## Hosting demo gratis di Render
+
+Proyek ini menyertakan `Dockerfile` untuk deploy Laravel ke Render. Buat **Web Service** dari repo GitHub ini, pilih runtime **Docker**, lalu pilih paket **Free**.
+
+Tambahkan variabel lingkungan berikut di pengaturan service Render:
+
+```text
+APP_NAME=SaranaSekolah
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=<hasil php artisan key:generate --show>
+APP_URL=https://<nama-service>.onrender.com
+DB_CONNECTION=sqlite
+DB_DATABASE=/var/www/html/database/database.sqlite
+SESSION_DRIVER=file
+CACHE_STORE=file
+QUEUE_CONNECTION=sync
+FILESYSTEM_DISK=local
+MAIL_MAILER=log
+LOG_CHANNEL=stderr
+LOG_LEVEL=info
+```
+
+Jalankan `php artisan key:generate --show` secara lokal dan masukkan hasilnya hanya ke pengaturan Environment Render; jangan commit nilainya ke GitHub. Setelah Render memberikan alamat service, isi `APP_URL` dengan alamat tersebut dan deploy ulang.
+
+Entrypoint Docker menjalankan migrasi dan seeder kategori saat service mulai. Karena paket gratis Render menidurkan service setelah tidak aktif dan menghapus filesystem lokal saat service tidur, restart, atau deploy ulang, akun, laporan, dan foto yang diunggah dapat hilang. Paket gratis juga dibatasi dan tidak ditujukan untuk produksi. Gunakan hanya data contoh, bukan data siswa sungguhan. Email verifikasi dicatat di log Render karena `MAIL_MAILER=log`; buka log service untuk mengambil tautan verifikasi saat mencoba pendaftaran.
+
 ## Fitur yang tersedia
 
 - Login dengan email atau NIS/NIP, pembatasan percobaan masuk, dan peran berbasis akses.
